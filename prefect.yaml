@@ -5,7 +5,7 @@ name: my-pipeline
 pull:
   - prefect.deployments.steps.git_clone:
       id: clone
-      repository: https://github.com/YOUR-USERNAME/my-pipeline.git
+      repository: https://github.com/akwasi-wireko/my-pipeline.git
       commit_sha: "{{ $PREFECT_CODE_REVISION }}"
   - prefect.deployments.steps.set_working_directory:
       directory: "{{ clone.directory }}/src"
@@ -32,9 +32,9 @@ deployments:
         image: prefecthq/prefect:3-python3.12
         # Installed before each run. Keep these equal to the versions in uv.lock.
         pip_packages:
-          - prefect==3.9.3
-          - polars==2.1.0
-          - httpx==0.28.1
+          - prefect==3.9.5
+          - polars==2.2.0
+          - httpx==0.29.0
           - python-dotenv==1.2.4
           - "psycopg[binary]==3.3.9"
     concurrency_limit: 1
