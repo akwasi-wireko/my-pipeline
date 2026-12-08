@@ -8,7 +8,7 @@ from prefect import flow, get_run_logger, task
 from prefect.blocks.system import Secret
 
 from my_pipeline import config, extract, load
-from my_pipeline.validate import validate_weather
+from my_pipeline.validate import validate_weather, unexpected_fields
 
 
 def is_temporary(task, task_run, state) -> bool:
@@ -30,8 +30,14 @@ def keep_bronze(payload: dict, location: str) -> None:
 
 @task
 def check(payload: dict, location: str) -> pl.DataFrame:
+    extra = unexpected_fields(payload)
+    if extra:
+        get_run_logger().warning(
+            "Schema drift: the source sent new fields %s. Silver ignores them until you "
+            "add them to the contract.",
+            extra,
+        )
     return validate_weather(payload, location)
-
 
 @task
 def store(database: str, silver: pl.DataFrame) -> int:

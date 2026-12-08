@@ -1,7 +1,7 @@
 import pytest
 from conftest import make_payload
 
-from my_pipeline.validate import validate_weather
+from my_pipeline.validate import validate_weather, unexpected_fields
 
 
 def test_a_good_batch_becomes_typed_silver_rows():
@@ -37,3 +37,8 @@ def test_a_missing_field_is_named():
     del payload["daily"]["precipitation_sum"]
     with pytest.raises(ValueError, match="missing fields: precipitation_sum"):
         validate_weather(payload, "accra")
+
+def test_new_source_fields_are_noticed_but_dont_break_the_batch():
+    payload = make_payload(rain_sum=[0.0, 2.0, 0.0])
+    assert unexpected_fields(payload) == ["rain_sum"]
+    assert validate_weather(payload, "accra").height == 3

@@ -51,3 +51,8 @@ def validate_weather(payload: dict, location: str) -> pl.DataFrame:
             examples = bad_rows["observed_on"].head(3).to_list()
             raise ValueError(f"{location}: {problem} in {bad_rows.height} row(s), e.g. {examples}.")
     return silver.sort(KEY)
+
+def unexpected_fields(payload: dict) -> list[str]:
+    """List fields the source sent that the contract doesn't use: an early sign of drift."""
+    daily = payload.get("daily")
+    return sorted(daily.keys() - FIELDS.keys()) if isinstance(daily, dict) else []
